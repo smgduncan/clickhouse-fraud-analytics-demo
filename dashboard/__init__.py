@@ -1,0 +1,1 @@
+"""AFG investigation console."""

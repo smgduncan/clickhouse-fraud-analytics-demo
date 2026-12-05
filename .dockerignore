@@ -1,0 +1,10 @@
+.git
+.env
+.runtime
+.venv
+__pycache__
+.pytest_cache
+benchmark-results
+offline-bundles
+*.log
+*.jsonl

@@ -1,0 +1,72 @@
+name: afg_fraud_demo
+
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10.6
+    platform: linux/arm64
+    environment:
+      CLICKHOUSE_DB: afg_fraud
+      CLICKHOUSE_USER: afg
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run scripts/setup.sh first}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    ports:
+      - "127.0.0.1:${CH_HTTP_PORT:-18124}:8123"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - clickhouse_logs:/var/log/clickhouse-server
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user afg --password \"$${CLICKHOUSE_PASSWORD}\" --query 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    mem_limit: ${CH_MEMORY_LIMIT:-5g}
+    cpus: ${CH_CPU_LIMIT:-4.0}
+    restart: unless-stopped
+
+  dashboard:
+    image: afg-fraud-app:phase4
+    build: .
+    platform: linux/arm64
+    environment:
+      CH_HOST: clickhouse
+      CH_HTTP_PORT: "8123"
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run scripts/setup.sh first}
+    ports:
+      - "127.0.0.1:${DASHBOARD_PORT:-18501}:8501"
+    volumes:
+      - ./.runtime:/app/.runtime
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    command: ["streamlit", "run", "dashboard/app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    mem_limit: ${APP_MEMORY_LIMIT:-2g}
+    restart: unless-stopped
+
+  generator:
+    image: afg-fraud-app:phase4
+    platform: linux/arm64
+    profiles: ["stream"]
+    environment:
+      CH_HOST: clickhouse
+      CH_HTTP_PORT: "8123"
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?Run scripts/setup.sh first}
+      STREAM_RATE: ${STREAM_RATE:-1000}
+      STREAM_BATCH_SIZE: ${STREAM_BATCH_SIZE:-1000}
+    volumes:
+      - ./.runtime:/app/.runtime
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    command: ["sh", "-c", "python -m generator.cli stream --rate \"$$STREAM_RATE\" --batch-size \"$$STREAM_BATCH_SIZE\""]
+    restart: "no"
+
+volumes:
+  clickhouse_data:
+  clickhouse_logs:
