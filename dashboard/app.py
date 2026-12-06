@@ -171,7 +171,7 @@ def console():
                     "Return the SQL, observed results, uncertainties, and suggested human review steps. "
                     "Do not approve or block a payment, declare fraud, or modify data."
                 )
-                st.code(prompt, language=None)
+                st.code(prompt, language=None, wrap_lines=True)
 
     summary = case["summary"]
     count, cents, high_value = summary["rows"][0]
