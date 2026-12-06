@@ -16,7 +16,7 @@ st.set_page_config(page_title="AFG | Financial Crime Investigation", page_icon="
 st.markdown("""
 <style>
   .stApp { background: #f7f8f6; color: #18211e; }
-  .block-container { max-width: 1420px; padding-top: 2rem; }
+  .block-container { max-width: 1420px; padding-top: 5rem; }
   h1, h2, h3 { letter-spacing: -0.035em; color: #18211e; }
   div[data-testid="stMetric"] { background: white; border: 1px solid #e5e8e4; border-radius: 14px; padding: 16px 18px; }
   div[data-testid="stMetricLabel"] { color: #5d6861; }
