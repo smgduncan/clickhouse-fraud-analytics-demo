@@ -37,3 +37,5 @@ Keep Docker control on the Mac rather than mounting the Docker socket into the S
 The alert is an explicit synthetic rule for the injected high-value payment on the shared demo device. It appears only after ClickHouse returns a matching fresh row. The dashboard offers a guided review and a copyable read-only agent prompt; it does not call an agent or make a fraud decision.
 
 The recent account payments view hides older synthetic suspect injections so a restored presentation begins with a clean table. It shows only the current fresh suspect event, marked and highlighted red. Stored rows remain queryable and account totals still include them; the dashboard states that distinction.
+
+Keep the prepared snapshot's ClickHouse account keys intact. The presenter UI maps the featured keys to fictional `afg-alice` and `afg-james` names and numbered keys to five-digit `afg-xxxxx` labels. The searchable picker draws only from accounts represented in the hourly table. The agent prompt includes the stored key so its read-only SQL can resolve the same account.

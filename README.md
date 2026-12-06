@@ -33,7 +33,7 @@ sh scripts/demo.sh smoke
 sh scripts/demo.sh stream
 ```
 
-Open [the local dashboard](http://127.0.0.1:18501), select `AFG-DEMO-001`, and click **Inject suspicious transaction**. Run `sh scripts/demo.sh pause` to stop ingestion and `sh scripts/demo.sh stop` to stop this Compose project. `sh scripts/demo.sh start` restarts it using local images without rebuilding. The seed commands refuse a nonempty table; do not run both.
+Open [the local dashboard](http://127.0.0.1:18501), select `afg-alice` in the searchable account picker, and click **Inject suspicious transaction** beside the Start, Pause, and Restore controls. `afg-james` is the linked synthetic account. Run `sh scripts/demo.sh pause` to stop ingestion and `sh scripts/demo.sh stop` to stop this Compose project. `sh scripts/demo.sh start` restarts it using local images without rebuilding. The seed commands refuse a nonempty table; do not run both.
 
 The console has **Start live feed** and **Pause live feed** controls. For a repeatable demo, save a snapshot and set `DEMO_BASELINE_SNAPSHOT` in your ignored local `.env` to its absolute directory. Run `sh scripts/demo.sh start` to enable **Restore saved baseline**; that action discards events added since the snapshot and restarts only this demo project.
 

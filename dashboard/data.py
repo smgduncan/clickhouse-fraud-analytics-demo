@@ -51,6 +51,13 @@ def historical_count(db):
     return db.query("SELECT countIf(startsWith(transaction_id, 'hist-')) FROM afg_fraud.transactions").result_rows[0][0]
 
 
+def account_choices(db):
+    """Return account keys that have transactions in the prepared demo."""
+    return [row[0] for row in db.query("""SELECT DISTINCT account_id
+FROM afg_fraud.account_hourly
+ORDER BY account_id LIMIT 20000""").result_rows]
+
+
 def latest_suspicious(db):
     """Return the newest fresh event matching the explicit synthetic demo rule."""
     rows = db.query("""SELECT transaction_id, event_time, account_id, device_id, amount_cents

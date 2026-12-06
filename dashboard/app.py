@@ -9,7 +9,8 @@ import streamlit as st
 import pandas as pd
 
 from dashboard.control import request_action, worker_state
-from dashboard.data import FEED_SQL, historical_count, ingestion_status, inject, investigate, latest_suspicious, server_stats, timed_query, totals
+from dashboard.accounts import account_label
+from dashboard.data import FEED_SQL, account_choices, historical_count, ingestion_status, inject, investigate, latest_suspicious, server_stats, timed_query, totals
 from generator.config import client
 from generator.events import DEMO_ACCOUNT
 
@@ -39,6 +40,11 @@ def cached_historical_count():
     return historical_count(client())
 
 
+@st.cache_data(ttl=300)
+def cached_account_choices():
+    return account_choices(client())
+
+
 def money(cents):
     cents = int(cents or 0)
     return f"A${cents // 100:,}.{cents % 100:02d}"
@@ -57,6 +63,7 @@ def console():
         db = client()
         row_count = totals(db)
         historical = cached_historical_count()
+        accounts = cached_account_choices()
         alert = latest_suspicious(db)
     except Exception as exc:
         st.error(f"ClickHouse is unavailable: {exc}")
@@ -84,8 +91,8 @@ def console():
     elif control["state"] == "restored":
         st.success("Saved baseline restored. The demo is ready for another run.")
 
+    start, pause, reset, injection = st.columns([1, 1, 1.6, 1.6])
     if control["online"]:
-        start, pause, reset = st.columns([1, 1, 2])
         with start:
             if st.button("Start live feed", disabled=bool(status) or control["pending"], use_container_width=True):
                 try:
@@ -116,10 +123,8 @@ def console():
     else:
         st.caption("Local demo controls are offline. Ask Dot to prepare the demo on this Mac.")
 
-    st.divider()
-    action, selector = st.columns([1, 2])
-    with action:
-        if st.button("Inject suspicious transaction", type="primary", use_container_width=True):
+    with injection:
+        if st.button("Inject suspicious transaction", type="primary", disabled=control["pending"], use_container_width=True):
             try:
                 st.session_state.last_injection = inject(db)
                 st.session_state.account = DEMO_ACCOUNT
@@ -128,10 +133,14 @@ def console():
                 st.success(f"{last['transaction_id']} is queryable after {last['visibility_ms']:.2f} ms")
             except Exception as exc:
                 st.error(f"Injection failed: {exc}")
+
+    st.divider()
+    _, selector, _ = st.columns([1, 2, 1])
     with selector:
-        account = st.text_input("Investigate account", key="account", max_chars=64, help="Synthetic account ID, for example AFG-DEMO-001").strip()
+        account = st.selectbox("Investigate account", accounts, key="account", format_func=account_label,
+                               help="Search synthetic accounts with transactions by typing a name or account number.") if accounts else None
     if not account:
-        st.info("Enter a synthetic account ID to investigate.")
+        st.info("No accounts with transactions are available yet.")
         return
 
     try:
@@ -148,7 +157,7 @@ def console():
         with st.container(border=True):
             st.error("Synthetic rule alert · review required")
             st.markdown(f"**{money(alert['amount_cents'])} payment** · `{alert['transaction_id']}`")
-            st.caption(f"{alert['event_time']} UTC · account `{alert['account_id']}` · device `{alert['device_id']}`")
+            st.caption(f"{alert['event_time']} UTC · account `{account_label(alert['account_id'])}` · device `{alert['device_id']}`")
             st.caption("Demo rule: at least AUD 5,000 on the shared demo device. This is an investigation lead, not a fraud verdict.")
             if account == alert["account_id"]:
                 linked = [row for row in case["linked"]["rows"] if row[1] == alert["device_id"]]
@@ -160,11 +169,12 @@ def console():
                     "4. **Human assessment** — review the evidence before taking action."
                 )
             else:
-                st.info(f"Investigate account `{alert['account_id']}` to follow this alert.")
+                st.info(f"Investigate account `{account_label(alert['account_id'])}` to follow this alert.")
             with st.expander("Copy prompt for an investigation agent"):
                 prompt = (
                     f"Investigate this fictional, synthetic payment alert using read-only, bounded ClickHouse queries.\n"
-                    f"Transaction: {alert['transaction_id']}\nAccount: {alert['account_id']}\n"
+                    f"Transaction: {alert['transaction_id']}\nAccount: {account_label(alert['account_id'])}\n"
+                    f"ClickHouse account_id: {alert['account_id']}\n"
                     f"Device: {alert['device_id']}\nEvent time (UTC): {alert['event_time']}\n\n"
                     "Verify the payment amount and event time; summarize the account's last 24 hours; "
                     "identify other accounts sharing this device in the last 28 days; and explain any unusual patterns. "
@@ -175,7 +185,7 @@ def console():
 
     summary = case["summary"]
     count, cents, high_value = summary["rows"][0]
-    st.subheader(f"Account {account}")
+    st.subheader(f"Account {account_label(account)}")
     a, b, c, d = st.columns(4)
     a.metric("Payments · last 24h", f"{count:,}")
     b.metric("Spending · last 24h", money(cents))
@@ -197,7 +207,7 @@ def console():
         st.caption("This view shows the current suspect payment only. Earlier synthetic suspect injections are hidden; account totals still include stored events.")
     with right:
         st.markdown("#### Linked accounts")
-        linked = [{"Account": r[0], "Shared device": r[1], "Payments": r[2]} for r in case["linked"]["rows"]]
+        linked = [{"Account": account_label(r[0]), "Shared device": r[1], "Payments": r[2]} for r in case["linked"]["rows"]]
         if linked:
             st.dataframe(linked, hide_index=True, use_container_width=True)
         else:
@@ -207,7 +217,7 @@ def console():
     bottom_left, bottom_right = st.columns([1.6, 1])
     with bottom_left:
         st.markdown("#### Live transaction feed")
-        events = [{"Transaction": r[0], "Event time (UTC)": str(r[1]), "Account": r[2], "Amount": money(r[3]), "Scenario": r[4]} for r in feed["rows"]]
+        events = [{"Transaction": r[0], "Event time (UTC)": str(r[1]), "Account": account_label(r[2]), "Amount": money(r[3]), "Scenario": r[4]} for r in feed["rows"]]
         if events:
             st.dataframe(events, hide_index=True, use_container_width=True)
         else:
