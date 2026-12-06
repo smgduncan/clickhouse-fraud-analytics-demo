@@ -1,6 +1,7 @@
 """AFG — Financial Crime Investigation Console, Phase 3."""
 
 import sys
+from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -10,7 +11,7 @@ import pandas as pd
 
 from dashboard.control import request_action, worker_state
 from dashboard.accounts import account_label
-from dashboard.links import clickhouse_base_url, transaction_url
+from dashboard.links import clickhouse_base_url, sql_console_url, transaction_url
 from dashboard.data import FEED_SQL, account_choices, historical_count, ingestion_status, inject, investigate, latest_suspicious, server_stats, timed_query, totals
 from generator.config import client
 from generator.events import DEMO_ACCOUNT
@@ -29,6 +30,8 @@ st.markdown("""
   .afg-kicker { color: #69736b; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
   .afg-accent { width: 58px; height: 5px; background: #f3cc36; border-radius: 4px; margin: 12px 0 18px; }
   .afg-sub { color: #56625a; margin-top: -.5rem; }
+  a.afg-event-link { display: inline-block; padding: .42rem .75rem; border: 1px solid #a9b4aa; border-radius: .5rem; background: white; color: #18211e !important; font-weight: 650; text-decoration: none !important; }
+  a.afg-event-link:hover { border-color: #18211e; }
   div[data-testid="stImage"]:has(img[alt="AFG logo"]) { background: #18211e; border-radius: 12px; padding: 8px 14px; width: fit-content; }
 </style>
 """, unsafe_allow_html=True)
@@ -139,10 +142,11 @@ def console():
 
     tools_url = clickhouse_base_url()
     st.markdown(
-        "**Inspect ClickHouse** · "
-        f"[ClickStack]({tools_url}/clickstack) · "
-        f"[SQL console]({tools_url}/play) · "
-        f"[System dashboards]({tools_url}/dashboards)"
+        "<strong>Inspect ClickHouse</strong> · "
+        f'<a href="{tools_url}/clickstack">ClickStack</a> · '
+        f'<a href="{escape(sql_console_url(), quote=True)}">SQL console</a> · '
+        f'<a href="{tools_url}/dashboards?user=afg">System dashboards</a>',
+        unsafe_allow_html=True,
     )
 
     st.divider()
@@ -170,7 +174,11 @@ def console():
             st.markdown(f"**{money(alert['amount_cents'])} payment** · `{alert['transaction_id']}`")
             st.caption(f"{alert['event_time']} UTC · account `{account_label(alert['account_id'])}` · device `{alert['device_id']}`")
             st.caption("Demo rule: at least AUD 5,000 on the shared demo device. This is an investigation lead, not a fraud verdict.")
-            st.link_button("Open this payment in ClickHouse", transaction_url(alert["transaction_id"]))
+            st.markdown(
+                f'<a class="afg-event-link" href="{escape(transaction_url(alert["transaction_id"]), quote=True)}">'
+                "Open this payment in ClickHouse ↗</a>",
+                unsafe_allow_html=True,
+            )
             if account == alert["account_id"]:
                 linked = [row for row in case["linked"]["rows"] if row[1] == alert["device_id"]]
                 st.markdown(

@@ -12,7 +12,9 @@ Run commands from the project directory. If `docker compose` reports no configur
 
 ### ClickStack sign-in
 
-Open `http://127.0.0.1:18124/clickstack` on the machine running the containers. Use the existing ClickHouse username `afg` and the value of `CLICKHOUSE_PASSWORD` in this project's ignored local `.env` file. There is no separate ClickStack account to create. The SQL console uses the same credentials. After signing in, click **Run** if an alert's prefilled query has not run automatically.
+Open `http://127.0.0.1:18124/clickstack` on the machine running the containers. Use the existing ClickHouse username `afg` and the value of `CLICKHOUSE_PASSWORD` in this project's ignored local `.env` file. There is no separate ClickStack account to create.
+
+Before presenting, open **ClickStack** and **System dashboards** from the dashboard and sign in once. Keep those tabs open and switch to them during the talk; opening a fresh tab from the dashboard may ask for credentials again. Their built-in pages do not accept a password from the page URL. **SQL console** and the alert link take the password from the private `.env` at runtime and pass it in a local URL parameter. ClickHouse removes that parameter from the address bar after loading the SQL console. These URLs can still appear briefly in browser history or local request logs, so use them only on this isolated demo laptop. The password value is not in the repository.
 5. Check free disk and Docker VM memory. For repeatability, keep a prepared snapshot made with `sh scripts/backup-demo.sh /path/to/new-snapshot` before the audience arrives. Creating it briefly stops this project. Set `DEMO_BASELINE_SNAPSHOT` in the ignored local `.env` to the snapshot's absolute directory, then run `sh scripts/demo.sh start` again to enable **Restore saved baseline** in the console.
 
 ## Three-to-four-minute presentation
@@ -21,7 +23,7 @@ Open `http://127.0.0.1:18124/clickstack` on the machine running the containers. 
 2. Click **Start live feed**. Show the historical and total rows, then the measured live acknowledged rate after its first five-second report. The target rate is a setting; the displayed rate is measured.
 3. Select `afg-alice` in **Investigate account**. Show recent payments and the 24-hour count and spending.
 4. Click **Inject suspicious transaction** and read the unique ID and observed event-to-query visibility time. A synthetic rule alert appears for the AUD 9,500 event and opens a guided investigation path.
-   **Open this payment in ClickHouse** opens the SQL console with a read-only, one-row query for that exact transaction. The console may ask for the local ClickHouse user and password from the private `.env` file; no credentials are included in the link.
+   **Open this payment in ClickHouse** opens the SQL console with a read-only, one-row query for that exact transaction. The console should run the query automatically; click **Run** if needed.
 5. Follow the alert through account history and the shared device. Open **SQL query and execution statistics** and inspect the SQL, server stats and index plan. The alert includes a copyable prompt for a read-only investigation agent; no agent is launched by the demo.
 6. State the measured outcome: fresh synthetic payments can be queried with historical data while ingestion continues. Use the actual number on screen; past benchmarks are in `BENCHMARKS.md` with their limitations.
 
