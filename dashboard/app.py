@@ -272,4 +272,4 @@ def console():
 
 
 console()
-st.caption("AFG is fictional. All payments are synthetic. This console supports investigation; it does not authorise or block payments.")
+st.caption("AFG is fictional. All payments are synthetic. This console supports investigation; it does not authorise or block payments. · [GitHub repository](https://github.com/smgduncan/clickhouse-fraud-analytics-demo)")
