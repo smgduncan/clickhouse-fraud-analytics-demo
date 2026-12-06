@@ -30,8 +30,8 @@ st.markdown("""
   .afg-kicker { color: #69736b; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
   .afg-accent { width: 58px; height: 5px; background: #f3cc36; border-radius: 4px; margin: 12px 0 18px; }
   .afg-sub { color: #56625a; margin-top: -.5rem; }
-  a.afg-event-link { display: inline-block; padding: .42rem .75rem; border: 1px solid #a9b4aa; border-radius: .5rem; background: white; color: #18211e !important; font-weight: 650; text-decoration: none !important; }
-  a.afg-event-link:hover { border-color: #18211e; }
+  a.afg-event-link { display: inline-block; padding: .6rem 1rem; border: 2px solid #e0be37; border-radius: .5rem; background: #202b24; color: white !important; font-weight: 700; text-decoration: none !important; }
+  a.afg-event-link:hover { background: #111b15; border-color: #f3cc36; }
   div[data-testid="stImage"]:has(img[alt="AFG logo"]) { background: #18211e; border-radius: 12px; padding: 8px 14px; width: fit-content; }
 </style>
 """, unsafe_allow_html=True)
@@ -82,7 +82,7 @@ def console():
     columns[0].metric("Historical transactions", f"{historical:,}")
     columns[1].metric("Total rows in ClickHouse", f"{row_count:,}")
     columns[2].metric("Live acknowledged rate", f"{status['interval_events_per_second']:,.0f}/s" if status else "Paused", help="Successful generator insert acknowledgements during its latest five-second report; stale reports are hidden.")
-    columns[3].metric("Last event visibility", f"{last['visibility_ms']:.1f} ms" if last else "Pending", help="Client elapsed time from submission until a query returned the unique transaction ID.")
+    columns[3].metric("Last injected payment visibility", f"{last['visibility_ms']:.1f} ms" if last else "Inject to test", help="Measured when you click Inject suspicious transaction: time from submission until a query finds that payment. The live feed does not update this metric. Refreshing or restarting the dashboard clears this session measurement.")
     if status:
         st.caption(f"Generator target {status['requested_events_per_second']:,}/s · batch {status['batch_size']:,} · last interval {status['interval_seconds']:.1f}s · failed or ambiguous {status['failed_or_ambiguous']:,}")
     else:
@@ -174,11 +174,6 @@ def console():
             st.markdown(f"**{money(alert['amount_cents'])} payment** · `{alert['transaction_id']}`")
             st.caption(f"{alert['event_time']} UTC · account `{account_label(alert['account_id'])}` · device `{alert['device_id']}`")
             st.caption("Demo rule: at least AUD 5,000 on the shared demo device. This is an investigation lead, not a fraud verdict.")
-            st.markdown(
-                f'<a class="afg-event-link" href="{escape(transaction_url(alert["transaction_id"]), quote=True)}">'
-                "Open this payment in ClickHouse ↗</a>",
-                unsafe_allow_html=True,
-            )
             if account == alert["account_id"]:
                 linked = [row for row in case["linked"]["rows"] if row[1] == alert["device_id"]]
                 st.markdown(
@@ -202,6 +197,11 @@ def console():
                     "Do not approve or block a payment, declare fraud, or modify data."
                 )
                 st.code(prompt, language=None, wrap_lines=True)
+            st.markdown(
+                f'<a class="afg-event-link" href="{escape(transaction_url(alert["transaction_id"]), quote=True)}">'
+                "Open this payment in ClickHouse ↗</a>",
+                unsafe_allow_html=True,
+            )
 
     summary = case["summary"]
     count, cents, high_value = summary["rows"][0]
