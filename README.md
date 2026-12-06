@@ -34,6 +34,8 @@ sh scripts/demo.sh stream
 
 Open [the local dashboard](http://127.0.0.1:18501), select `AFG-DEMO-001`, and click **Inject suspicious transaction**. Run `sh scripts/demo.sh pause` to stop ingestion and `sh scripts/demo.sh stop` to stop this Compose project. `sh scripts/demo.sh start` restarts it using local images without rebuilding. The seed commands refuse a nonempty table; do not run both.
 
+For a presentation without typing commands on stage, see [presenter control with Dot](docs/DOT_DEMO_CONTROL.md). The optional controller prepares the local demo, starts or pauses the live feed, and checks status.
+
 The light profile limits ClickHouse to 3 GB and the app to 1 GB. The full profile uses 5 GB and 2 GB. Leave room for Docker and other services. The full profile is tested on a 32 GB Mac. The 16 GB M1 Pro and a physically disconnected run remain to be tested.
 
 ## Measured results
