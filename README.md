@@ -10,12 +10,13 @@
 - A second device-sorted table and hourly account signals maintained by materialized views.
 - A Streamlit investigation console with recent payments, shared-device leads, live throughput, SQL, and execution statistics.
 - A button that inserts a unique synthetic AUD 9,500 payment and measures when a query first returns it.
+- A synthetic rule alert that guides an account and device investigation and offers a copyable read-only agent prompt.
 
 The dashboard supports investigation; it does not approve payments or declare fraud. [The architecture](docs/ARCHITECTURE.md) explains the data paths and trade-offs.
 
 ## Run it locally
 
-You need an Apple Silicon Mac, a working Docker Compose installation, and Python 3 on the host for first-time password generation. The application itself and its dependencies run in ARM64 containers. Both services bind to `127.0.0.1` by default.
+You need an Apple Silicon Mac, a working Docker Compose installation, and Python 3 on the host for first-time password generation and the optional dashboard control buttons. The application itself and its dependencies run in ARM64 containers. Both services bind to `127.0.0.1` by default.
 
 From the directory containing `docker-compose.yml`:
 
@@ -33,6 +34,8 @@ sh scripts/demo.sh stream
 ```
 
 Open [the local dashboard](http://127.0.0.1:18501), select `AFG-DEMO-001`, and click **Inject suspicious transaction**. Run `sh scripts/demo.sh pause` to stop ingestion and `sh scripts/demo.sh stop` to stop this Compose project. `sh scripts/demo.sh start` restarts it using local images without rebuilding. The seed commands refuse a nonempty table; do not run both.
+
+The console has **Start live feed** and **Pause live feed** controls. For a repeatable demo, save a snapshot and set `DEMO_BASELINE_SNAPSHOT` in your ignored local `.env` to its absolute directory. Run `sh scripts/demo.sh start` to enable **Restore saved baseline**; that action discards events added since the snapshot and restarts only this demo project.
 
 For a presentation without typing commands on stage, see [presenter control with Dot](docs/DOT_DEMO_CONTROL.md). The optional controller prepares the local demo, starts or pauses the live feed, and checks status.
 

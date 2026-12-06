@@ -20,6 +20,9 @@ A separate temporary light project on this Mac loaded one million historical row
 
 `sh scripts/demo.sh stream` runs the live generator in its own container. `pause` stops it. `stop` stops this Compose project, and `start` restarts it using local images. `benchmark` adds data and is for measured test runs only.
 
+`setup.sh` and `demo.sh start` also launch a local host control worker for the dashboard's **Start live feed** and **Pause live feed** buttons. The worker accepts only fixed actions through the ignored `.runtime` directory; the dashboard has no Docker socket. To enable **Restore saved baseline**, set `DEMO_BASELINE_SNAPSHOT` in the ignored local `.env` to an absolute path to a checksum-verified snapshot, then run `sh scripts/demo.sh start`. The button requires a second in-page confirmation, stops this demo briefly, and discards events added since that snapshot. When using `docker compose up` directly, these buttons remain unavailable until `demo.sh start` launches the worker.
+The optional host control worker needs Python 3 on that Mac to detach from the setup command. If Python 3 is unavailable after an offline import, the core containers and command-line controls still work, but the dashboard control buttons remain offline.
+
 ## Prepared offline move
 
 While online on the source Mac, run `sh scripts/prepare-offline.sh /path/outside/project/afg-bundle`. It stops the stream, dashboard, and database for a consistent filesystem snapshot; creates `data.tar.gz`, `images.tar`, `source.tar.gz`, `.env`, and `SHA256SUMS`; then restarts the database and dashboard. Make enough free disk space for a second copy of the dataset and both images. Keep the bundle private because `.env` contains the database password.

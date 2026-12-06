@@ -29,3 +29,11 @@ Run Streamlit locally on port 18501 with localhost binding. Refresh one bounded 
 Package the app and all Python dependencies in an ARM64 image shared by the dashboard and optional generator service. Keep ClickHouse and the dashboard bound to localhost, with no public or LAN deployment. `--pull never` and `--no-build` on restart and restore make accidental dependency downloads visible as failures. Use a one-million-row light seed and ten-million-row full seed, plus adjustable Compose resource limits.
 
 Use a stopped-volume archive for a consistent snapshot of this dedicated demo database. Export the matching `.env` privately, with checksums, because the restored database uses the same local password. Restore replaces only the named project data volume and then checks materialized totals. A Colima test showed `/private/tmp` was not shared into the VM, so snapshot scripts probe the destination mount before stopping services. The offline bundle is kept outside the public repository.
+
+## 2026-12-06 — Browser controls for the local demo
+
+Keep Docker control on the Mac rather than mounting the Docker socket into the Streamlit container. A narrow host-side worker watches the existing ignored `.runtime` bind mount for three fixed actions: start, pause, and restore. The dashboard only writes one validated action request at a time. Start and pause operate the dedicated generator service; restore invokes the existing checksum-verified snapshot script for this Compose project. An explicit in-page confirmation precedes restore because it discards events added after the snapshot. The worker runs only when the host setup/start script launches it; the dashboard shows controls as unavailable otherwise.
+
+The alert is an explicit synthetic rule for the injected high-value payment on the shared demo device. It appears only after ClickHouse returns a matching fresh row. The dashboard offers a guided review and a copyable read-only agent prompt; it does not call an agent or make a fraud decision.
+
+The recent account payments view hides older synthetic suspect injections so a restored presentation begins with a clean table. It shows only the current fresh suspect event, marked and highlighted red. Stored rows remain queryable and account totals still include them; the dashboard states that distinction.

@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, timezone
 
 from generator.config import ROOT
-from generator.events import COLUMNS, DEMO_ACCOUNT, suspicious_row
+from generator.events import COLUMNS, DEMO_ACCOUNT, SHARED_DEVICE, suspicious_row
 
 
 ACCOUNT_SQL = """SELECT count() AS transactions, sum(amount_cents) AS total_cents,
@@ -17,6 +17,7 @@ WHERE account_id = {account_id:String}
   AND event_time < fromUnixTimestamp64Milli({until_ms:Int64})"""
 RECENT_SQL = """SELECT transaction_id, event_time, amount_cents, device_id, merchant_category, scenario_id
 FROM afg_fraud.transactions WHERE account_id = {account_id:String}
+  AND (scenario_id != 'demo_suspicious' OR transaction_id = {active_suspect_id:String})
 ORDER BY event_time DESC LIMIT 20"""
 FEED_SQL = """SELECT transaction_id, event_time, account_id, amount_cents, scenario_id
 FROM afg_fraud.transactions
@@ -50,11 +51,28 @@ def historical_count(db):
     return db.query("SELECT countIf(startsWith(transaction_id, 'hist-')) FROM afg_fraud.transactions").result_rows[0][0]
 
 
-def investigate(db, account_id):
+def latest_suspicious(db):
+    """Return the newest fresh event matching the explicit synthetic demo rule."""
+    rows = db.query("""SELECT transaction_id, event_time, account_id, device_id, amount_cents
+FROM afg_fraud.transactions
+WHERE account_id = {account_id:String}
+  AND device_id = {device_id:String}
+  AND amount_cents >= 500000
+  AND scenario_id = 'demo_suspicious'
+  AND event_time >= now() - INTERVAL 15 MINUTE
+ORDER BY event_time DESC LIMIT 1""", parameters={"account_id": DEMO_ACCOUNT, "device_id": SHARED_DEVICE}).result_rows
+    if not rows:
+        return None
+    transaction_id, event_time, account_id, device_id, amount_cents = rows[0]
+    return {"transaction_id": transaction_id, "event_time": event_time, "account_id": account_id,
+            "device_id": device_id, "amount_cents": amount_cents}
+
+
+def investigate(db, account_id, active_suspect_id=""):
     until_ms = int(time.time() * 1000)
     params = {"account_id": account_id, "since_ms": until_ms - 86400000, "until_ms": until_ms}
     summary = timed_query(db, ACCOUNT_SQL, params)
-    recent = timed_query(db, RECENT_SQL, {"account_id": account_id})
+    recent = timed_query(db, RECENT_SQL, {"account_id": account_id, "active_suspect_id": active_suspect_id})
     devices = timed_query(db, DEVICES_SQL, {"account_id": account_id})
     ids = [row[0] for row in devices["rows"]]
     linked = timed_query(db, LINKED_SQL, {"account_id": account_id, "device_ids": ids}) if ids else {"rows": [], "client_ms": 0, "sql": LINKED_SQL, "query_id": ""}

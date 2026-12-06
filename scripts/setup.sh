@@ -9,5 +9,4 @@ if [ ! -f .env ]; then
 fi
 mkdir -p .runtime
 docker compose build dashboard
-docker compose up -d --wait --no-build --pull never
-docker compose exec -T dashboard python -m generator.cli init
+sh scripts/demo.sh start

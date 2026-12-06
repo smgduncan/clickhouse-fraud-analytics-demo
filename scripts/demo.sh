@@ -25,8 +25,11 @@ case "${1:-}" in
     mkdir -p .runtime
     docker compose up -d --wait --no-build --pull never
     docker compose exec -T dashboard python -m generator.cli init
+    snapshot=$(sed -n 's/^DEMO_BASELINE_SNAPSHOT=//p' .env | tail -n 1)
+    sh scripts/ui-control-worker.sh start "$snapshot"
     ;;
   stop)
+    sh scripts/ui-control-worker.sh stop
     docker compose --profile stream stop
     ;;
   stream)
