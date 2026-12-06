@@ -10,6 +10,7 @@ import pandas as pd
 
 from dashboard.control import request_action, worker_state
 from dashboard.accounts import account_label
+from dashboard.links import clickhouse_base_url, transaction_url
 from dashboard.data import FEED_SQL, account_choices, historical_count, ingestion_status, inject, investigate, latest_suspicious, server_stats, timed_query, totals
 from generator.config import client
 from generator.events import DEMO_ACCOUNT
@@ -28,9 +29,11 @@ st.markdown("""
   .afg-kicker { color: #69736b; font-size: .78rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
   .afg-accent { width: 58px; height: 5px; background: #f3cc36; border-radius: 4px; margin: 12px 0 18px; }
   .afg-sub { color: #56625a; margin-top: -.5rem; }
+  div[data-testid="stImage"]:has(img[alt="AFG logo"]) { background: #18211e; border-radius: 12px; padding: 8px 14px; width: fit-content; }
 </style>
 """, unsafe_allow_html=True)
-st.markdown('<div class="afg-kicker">Aussie Financial Group · fictional demonstration bank</div><div class="afg-accent"></div>', unsafe_allow_html=True)
+st.image("dashboard/afg-logo.png", width=270, alt="AFG logo")
+st.markdown('<div class="afg-kicker">Fictional demonstration bank</div><div class="afg-accent"></div>', unsafe_allow_html=True)
 st.title("Financial Crime Investigation Console")
 st.markdown('<p class="afg-sub">Fresh data in. Fast answers out. Investigate synthetic payments alongside ten million historical events.</p>', unsafe_allow_html=True)
 
@@ -134,6 +137,14 @@ def console():
             except Exception as exc:
                 st.error(f"Injection failed: {exc}")
 
+    tools_url = clickhouse_base_url()
+    st.markdown(
+        "**Inspect ClickHouse** · "
+        f"[ClickStack]({tools_url}/clickstack) · "
+        f"[SQL console]({tools_url}/play) · "
+        f"[System dashboards]({tools_url}/dashboards)"
+    )
+
     st.divider()
     _, selector, _ = st.columns([1, 2, 1])
     with selector:
@@ -159,6 +170,7 @@ def console():
             st.markdown(f"**{money(alert['amount_cents'])} payment** · `{alert['transaction_id']}`")
             st.caption(f"{alert['event_time']} UTC · account `{account_label(alert['account_id'])}` · device `{alert['device_id']}`")
             st.caption("Demo rule: at least AUD 5,000 on the shared demo device. This is an investigation lead, not a fraud verdict.")
+            st.link_button("Open this payment in ClickHouse", transaction_url(alert["transaction_id"]))
             if account == alert["account_id"]:
                 linked = [row for row in case["linked"]["rows"] if row[1] == alert["device_id"]]
                 st.markdown(

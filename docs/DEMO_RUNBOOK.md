@@ -8,6 +8,11 @@ Run commands from the project directory. If `docker compose` reports no configur
 2. Run `sh scripts/demo.sh smoke`. Confirm the historical count is one million for a light dataset or ten million for a full dataset, and that source, device, and hourly totals match.
 3. Check `http://127.0.0.1:18501` in the browser. The synthetic account `afg-alice` should show recent payments and linked account `afg-james` on a shared device. The searchable account picker lists accounts with transactions.
 4. Use **Start live feed** in the console and wait for the measured rate. **Pause live feed** stops it. `docker compose --profile stream logs --tail 5 generator` shows acknowledgements or failures if needed.
+   The **Inspect ClickHouse** links under these controls open the built-in ClickStack, SQL console, and system dashboards on this Mac.
+
+### ClickStack sign-in
+
+Open `http://127.0.0.1:18124/clickstack` on the machine running the containers. Use the existing ClickHouse username `afg` and the value of `CLICKHOUSE_PASSWORD` in this project's ignored local `.env` file. There is no separate ClickStack account to create. The SQL console uses the same credentials. After signing in, click **Run** if an alert's prefilled query has not run automatically.
 5. Check free disk and Docker VM memory. For repeatability, keep a prepared snapshot made with `sh scripts/backup-demo.sh /path/to/new-snapshot` before the audience arrives. Creating it briefly stops this project. Set `DEMO_BASELINE_SNAPSHOT` in the ignored local `.env` to the snapshot's absolute directory, then run `sh scripts/demo.sh start` again to enable **Restore saved baseline** in the console.
 
 ## Three-to-four-minute presentation
@@ -16,6 +21,7 @@ Run commands from the project directory. If `docker compose` reports no configur
 2. Click **Start live feed**. Show the historical and total rows, then the measured live acknowledged rate after its first five-second report. The target rate is a setting; the displayed rate is measured.
 3. Select `afg-alice` in **Investigate account**. Show recent payments and the 24-hour count and spending.
 4. Click **Inject suspicious transaction** and read the unique ID and observed event-to-query visibility time. A synthetic rule alert appears for the AUD 9,500 event and opens a guided investigation path.
+   **Open this payment in ClickHouse** opens the SQL console with a read-only, one-row query for that exact transaction. The console may ask for the local ClickHouse user and password from the private `.env` file; no credentials are included in the link.
 5. Follow the alert through account history and the shared device. Open **SQL query and execution statistics** and inspect the SQL, server stats and index plan. The alert includes a copyable prompt for a read-only investigation agent; no agent is launched by the demo.
 6. State the measured outcome: fresh synthetic payments can be queried with historical data while ingestion continues. Use the actual number on screen; past benchmarks are in `BENCHMARKS.md` with their limitations.
 

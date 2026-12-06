@@ -37,6 +37,8 @@ Open [the local dashboard](http://127.0.0.1:18501), select `afg-alice` in the se
 
 The console has **Start live feed** and **Pause live feed** controls. For a repeatable demo, save a snapshot and set `DEMO_BASELINE_SNAPSHOT` in your ignored local `.env` to its absolute directory. Run `sh scripts/demo.sh start` to enable **Restore saved baseline**; that action discards events added since the snapshot and restarts only this demo project.
 
+The console also links to the ClickHouse built-in ClickStack, SQL console, and system dashboards. A synthetic alert has a link to the exact payment in the SQL console, using a bounded read-only query. These tools are served by the existing local ClickHouse container.
+
 For a presentation without typing commands on stage, see [presenter control with Dot](docs/DOT_DEMO_CONTROL.md). The optional controller prepares the local demo, starts or pauses the live feed, and checks status.
 
 The light profile limits ClickHouse to 3 GB and the app to 1 GB. The full profile uses 5 GB and 2 GB. Leave room for Docker and other services. The full profile is tested on a 32 GB Mac. The 16 GB M1 Pro and a physically disconnected run remain to be tested.
